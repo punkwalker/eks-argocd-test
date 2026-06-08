@@ -12,13 +12,9 @@ spec:
   source:
     repoURL: https://charts.crossplane.io/stable
     chart: crossplane
-    targetRevision: 1.18.1
+    targetRevision: 2.3.1
     helm:
       releaseName: crossplane
-      valuesObject:
-        args:
-          - --enable-composition-functions
-          - --enable-environment-configs
   destination:
     server: "arn:aws:eks:us-west-2:259732043995:cluster/rekoncile-demo-dev-eks"
     namespace: crossplane-system

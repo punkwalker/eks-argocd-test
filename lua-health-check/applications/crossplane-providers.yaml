@@ -10,7 +10,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/YOUR_ORG/eks-argocd-test.git  # Update with your repo URL
+    repoURL: https://github.com/punkwalker/eks-argocd-test.git  # Update with your repo URL
     path: lua-health-check/charts/crossplane
     targetRevision: HEAD
   destination:

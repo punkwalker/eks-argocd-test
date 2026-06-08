@@ -11,12 +11,12 @@ vars:
 
 tasks:
   default:
-    desc: Run all tasks in order
-    cmds:
-      - task: create-iam-roles
-      - task: apply-cluster-secret
-      - task: apply-argocd-cm
-      - task: apply-applications
+    # desc: Run all tasks in order
+    # cmds:
+    #   - task: create-iam-roles
+    #   - task: apply-cluster-secret
+    #   - task: apply-argocd-cm
+    #   - task: apply-applications
 
   create-trust-policy:
     desc: Generate Pod Identity trust policy JSON

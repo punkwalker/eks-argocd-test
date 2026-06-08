@@ -5,13 +5,7 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-wave: "1"
 spec:
-  deploymentTemplate:
-    spec:
-      selector: {}
-      template:
-        spec:
-          serviceAccountName: {{ .Values.providers.iam.serviceAccount }}
-          containers:
-            - name: package-runtime
-              args:
-                - --enable-management-policies
+  serviceAccountTemplate:
+    metadata:
+      name: {{ .Values.providers.iam.serviceAccount }}
+  deploymentTemplate: {}

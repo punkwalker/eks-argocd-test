@@ -6,4 +6,4 @@ metadata:
     argocd.argoproj.io/sync-wave: "3"
 spec:
   credentials:
-    source: IRSA
+    source: PodIdentity

@@ -5,13 +5,7 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-wave: "1"
 spec:
-  deploymentTemplate:
-    spec:
-      selector: {}
-      template:
-        spec:
-          serviceAccountName: {{ .Values.providers.eks.serviceAccount }}
-          containers:
-            - name: package-runtime
-              args:
-                - --enable-management-policies
+  serviceAccountTemplate:
+    metadata:
+      name: {{ .Values.providers.eks.serviceAccount }}
+  deploymentTemplate: {}
