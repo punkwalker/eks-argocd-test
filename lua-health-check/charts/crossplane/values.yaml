@@ -1,0 +1,15 @@
+crossplane:
+  version: 1.18.1
+
+providers:
+  iam:
+    package: xpkg.upbound.io/upbound/provider-aws-iam:v2.5.4
+    serviceAccount: provider-aws-iam
+  eks:
+    package: xpkg.upbound.io/upbound/provider-aws-eks:v2.5.4
+    serviceAccount: provider-aws-eks
+
+cluster:
+  name: rekoncile-demo-dev-eks
+  region: us-west-2
+  accountId: "259732043995"

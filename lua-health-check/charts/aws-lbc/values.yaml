@@ -1,0 +1,17 @@
+cluster:
+  name: rekoncile-demo-dev-eks
+  region: us-west-2
+  accountId: "259732043995"
+  oidcProvider: ""  # Set to OIDC provider URL without https:// prefix
+
+podIdentity:
+  serviceAccount: aws-load-balancer-controller
+  namespace: kube-system
+
+aws-load-balancer-controller:
+  clusterName: rekoncile-demo-dev-eks
+  serviceAccount:
+    create: true
+    name: aws-load-balancer-controller
+  region: us-west-2
+  vpcId: ""  # Set to VPC ID of the cluster

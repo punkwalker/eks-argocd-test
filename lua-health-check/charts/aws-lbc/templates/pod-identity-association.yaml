@@ -1,0 +1,13 @@
+apiVersion: eks.aws.upbound.io/v1beta1
+kind: PodIdentityAssociation
+metadata:
+  name: aws-load-balancer-controller
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  forProvider:
+    clusterName: {{ .Values.cluster.name }}
+    namespace: {{ .Values.podIdentity.namespace }}
+    region: {{ .Values.cluster.region }}
+    roleArn: arn:aws:iam::{{ .Values.cluster.accountId }}:role/{{ .Values.cluster.name }}-aws-lbc
+    serviceAccount: {{ .Values.podIdentity.serviceAccount }}

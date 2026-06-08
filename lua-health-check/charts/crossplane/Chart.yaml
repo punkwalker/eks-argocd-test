@@ -1,0 +1,6 @@
+apiVersion: v2
+name: crossplane-custom
+description: Custom Helm chart for Crossplane with IAM and EKS providers
+type: application
+version: 0.1.0
+appVersion: "1.18.1"

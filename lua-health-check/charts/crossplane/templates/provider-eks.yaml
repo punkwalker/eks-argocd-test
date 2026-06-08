@@ -1,0 +1,10 @@
+apiVersion: pkg.crossplane.io/v1
+kind: Provider
+metadata:
+  name: provider-aws-eks
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  package: {{ .Values.providers.eks.package }}
+  runtimeConfigRef:
+    name: provider-aws-eks

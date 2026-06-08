@@ -1,0 +1,181 @@
+version: '3'
+
+vars:
+  CLUSTER_NAME: rekoncile-demo-dev-eks
+  REGION: us-west-2
+  ACCOUNT_ID: "259732043995"
+  IAM_PROVIDER_ROLE: "{{.CLUSTER_NAME}}-crossplane-provider-iam"
+  EKS_PROVIDER_ROLE: "{{.CLUSTER_NAME}}-crossplane-provider-eks"
+  LBC_ROLE: "{{.CLUSTER_NAME}}-aws-lbc"
+  NAMESPACE_CROSSPLANE: crossplane-system
+
+tasks:
+  default:
+    desc: Run all tasks in order
+    cmds:
+      - task: create-iam-roles
+      - task: apply-cluster-secret
+      - task: apply-argocd-cm
+      - task: apply-applications
+
+  create-trust-policy:
+    desc: Generate Pod Identity trust policy JSON
+    internal: true
+    cmds:
+      - |
+        cat > /tmp/pod-identity-trust-policy.json <<EOF
+        {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "pods.eks.amazonaws.com"
+              },
+              "Action": [
+                "sts:AssumeRole",
+                "sts:TagSession"
+              ]
+            }
+          ]
+        }
+        EOF
+
+  create-iam-role-crossplane-iam:
+    desc: Create IAM role for Crossplane IAM provider
+    deps: [create-trust-policy]
+    cmds:
+      - |
+        aws iam create-role \
+          --role-name {{.IAM_PROVIDER_ROLE}} \
+          --assume-role-policy-document file:///tmp/pod-identity-trust-policy.json \
+          --tags Key=cluster,Value={{.CLUSTER_NAME}} Key=component,Value=crossplane \
+          --region {{.REGION}} || true
+      - |
+        aws iam attach-role-policy \
+          --role-name {{.IAM_PROVIDER_ROLE}} \
+          --policy-arn arn:aws:iam::aws:policy/IAMFullAccess \
+          --region {{.REGION}} || true
+
+  create-iam-role-crossplane-eks:
+    desc: Create IAM role for Crossplane EKS provider
+    deps: [create-trust-policy]
+    cmds:
+      - |
+        aws iam create-role \
+          --role-name {{.EKS_PROVIDER_ROLE}} \
+          --assume-role-policy-document file:///tmp/pod-identity-trust-policy.json \
+          --tags Key=cluster,Value={{.CLUSTER_NAME}} Key=component,Value=crossplane \
+          --region {{.REGION}} || true
+      - |
+        aws iam attach-role-policy \
+          --role-name {{.EKS_PROVIDER_ROLE}} \
+          --policy-arn arn:aws:iam::aws:policy/AmazonEKSClusterPolicy \
+          --region {{.REGION}} || true
+      - |
+        aws iam attach-role-policy \
+          --role-name {{.EKS_PROVIDER_ROLE}} \
+          --policy-arn arn:aws:iam::aws:policy/AmazonEKSWorkerNodePolicy \
+          --region {{.REGION}} || true
+      - |
+        aws iam attach-role-policy \
+          --role-name {{.EKS_PROVIDER_ROLE}} \
+          --policy-arn arn:aws:iam::aws:policy/AmazonVPCFullAccess \
+          --region {{.REGION}} || true
+
+  create-iam-role-aws-lbc:
+    desc: Create IAM role for AWS Load Balancer Controller
+    deps: [create-trust-policy]
+    cmds:
+      - |
+        aws iam create-role \
+          --role-name {{.LBC_ROLE}} \
+          --assume-role-policy-document file:///tmp/pod-identity-trust-policy.json \
+          --tags Key=cluster,Value={{.CLUSTER_NAME}} Key=component,Value=aws-lbc \
+          --region {{.REGION}} || true
+      - |
+        aws iam attach-role-policy \
+          --role-name {{.LBC_ROLE}} \
+          --policy-arn arn:aws:iam::aws:policy/ElasticLoadBalancingFullAccess \
+          --region {{.REGION}} || true
+
+  create-pod-identity-associations:
+    desc: Create EKS Pod Identity associations for Crossplane providers
+    cmds:
+      - |
+        aws eks create-pod-identity-association \
+          --cluster-name {{.CLUSTER_NAME}} \
+          --namespace {{.NAMESPACE_CROSSPLANE}} \
+          --service-account provider-aws-iam \
+          --role-arn arn:aws:iam::{{.ACCOUNT_ID}}:role/{{.IAM_PROVIDER_ROLE}} \
+          --region {{.REGION}} || true
+      - |
+        aws eks create-pod-identity-association \
+          --cluster-name {{.CLUSTER_NAME}} \
+          --namespace {{.NAMESPACE_CROSSPLANE}} \
+          --service-account provider-aws-eks \
+          --role-arn arn:aws:iam::{{.ACCOUNT_ID}}:role/{{.EKS_PROVIDER_ROLE}} \
+          --region {{.REGION}} || true
+
+  create-iam-roles:
+    desc: Create all IAM roles and Pod Identity associations
+    cmds:
+      - task: create-iam-role-crossplane-iam
+      - task: create-iam-role-crossplane-eks
+      - task: create-iam-role-aws-lbc
+      - task: create-pod-identity-associations
+
+  apply-cluster-secret:
+    desc: Apply Argo CD cluster secret for hub cluster
+    cmds:
+      - kubectl apply -f cluster-secret.yaml
+
+  apply-argocd-cm:
+    desc: Apply Argo CD ConfigMap with Lua health checks
+    cmds:
+      - kubectl apply -f argocd-cm.yaml
+
+  apply-applications:
+    desc: Apply Argo CD Application manifests
+    cmds:
+      - kubectl apply -f applications/
+
+  cleanup-iam-roles:
+    desc: Delete all IAM roles created by this Taskfile
+    cmds:
+      - |
+        aws eks delete-pod-identity-association \
+          --cluster-name {{.CLUSTER_NAME}} \
+          --association-id $(aws eks list-pod-identity-associations \
+            --cluster-name {{.CLUSTER_NAME}} \
+            --namespace {{.NAMESPACE_CROSSPLANE}} \
+            --service-account provider-aws-iam \
+            --query 'associations[0].associationId' \
+            --output text --region {{.REGION}}) \
+          --region {{.REGION}} || true
+      - |
+        aws eks delete-pod-identity-association \
+          --cluster-name {{.CLUSTER_NAME}} \
+          --association-id $(aws eks list-pod-identity-associations \
+            --cluster-name {{.CLUSTER_NAME}} \
+            --namespace {{.NAMESPACE_CROSSPLANE}} \
+            --service-account provider-aws-eks \
+            --query 'associations[0].associationId' \
+            --output text --region {{.REGION}}) \
+          --region {{.REGION}} || true
+      - |
+        aws iam detach-role-policy --role-name {{.IAM_PROVIDER_ROLE}} \
+          --policy-arn arn:aws:iam::aws:policy/IAMFullAccess || true
+        aws iam delete-role --role-name {{.IAM_PROVIDER_ROLE}} || true
+      - |
+        aws iam detach-role-policy --role-name {{.EKS_PROVIDER_ROLE}} \
+          --policy-arn arn:aws:iam::aws:policy/AmazonEKSClusterPolicy || true
+        aws iam detach-role-policy --role-name {{.EKS_PROVIDER_ROLE}} \
+          --policy-arn arn:aws:iam::aws:policy/AmazonEKSWorkerNodePolicy || true
+        aws iam detach-role-policy --role-name {{.EKS_PROVIDER_ROLE}} \
+          --policy-arn arn:aws:iam::aws:policy/AmazonVPCFullAccess || true
+        aws iam delete-role --role-name {{.EKS_PROVIDER_ROLE}} || true
+      - |
+        aws iam detach-role-policy --role-name {{.LBC_ROLE}} \
+          --policy-arn arn:aws:iam::aws:policy/ElasticLoadBalancingFullAccess || true
+        aws iam delete-role --role-name {{.LBC_ROLE}} || true
