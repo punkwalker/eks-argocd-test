@@ -14,4 +14,4 @@ aws-load-balancer-controller:
     create: true
     name: aws-load-balancer-controller
   region: us-west-2
-  vpcId: ""  # Set to VPC ID of the cluster
+  vpcId: "vpc-09da80410811736d7"  # Set to VPC ID of the cluster

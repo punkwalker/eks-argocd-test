@@ -82,6 +82,23 @@ tasks:
           --role-name {{.EKS_PROVIDER_ROLE}} \
           --policy-arn arn:aws:iam::aws:policy/AmazonVPCFullAccess \
           --region {{.REGION}} || true
+      - |
+        aws iam put-role-policy \
+          --role-name {{.EKS_PROVIDER_ROLE}} \
+          --policy-name EKSPodIdentityAccess \
+          --policy-document '{
+            "Version": "2012-10-17",
+            "Statement": [{
+              "Effect": "Allow",
+              "Action": [
+                "eks:DescribePodIdentityAssociation",
+                "eks:CreatePodIdentityAssociation",
+                "eks:DeletePodIdentityAssociation",
+                "eks:ListPodIdentityAssociations"
+              ],
+              "Resource": "*"
+            }]
+          }' || true
 
   create-iam-role-aws-lbc:
     desc: Create IAM role for AWS Load Balancer Controller
