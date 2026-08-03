@@ -1,0 +1,27 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-cm
+  namespace: argocd
+  annotations:
+    app.kubernetes.io/part-of: argocd
+data:
+  # --- UI banner (all values must be quoted strings) ---
+  # Banner text shown across the UI.
+  ui.bannercontent: "🚀 Amazon EKS · Argo CD Capability — GitOps, fully managed by AWS. Deploy with confidence."
+  # Makes the banner a clickable link — points at the EKS Argo CD capability docs.
+  ui.bannerurl: "https://docs.aws.amazon.com/eks/latest/userguide/argocd.html"
+  # "true" = banner cannot be dismissed; "false" (default) = dismissible.
+  ui.bannerpermanent: "false"
+  # "top" (default), "bottom", or "both".
+  ui.bannerposition: "both"
+
+  # --- Custom CSS (managed-capability constraint) ---
+  # Method A (remote URL) only — Method B (volume mount) requires editing the
+  # AWS-managed argocd-server Deployment, which is not possible on the EKS capability.
+  #
+  # IMPORTANT: raw.githubusercontent.com serves CSS as "text/plain" with
+  # X-Content-Type-Options: nosniff, so browsers BLOCK it as a stylesheet.
+  # Use the jsDelivr GitHub CDN mirror, which serves the file as text/css.
+  # Bump the @<ref> or ?v= to cache-bust after editing the CSS.
+  ui.cssurl: "https://cdn.jsdelivr.net/gh/punkwalker/eks-argocd-test@main/ui-test/argocd-custom.css"

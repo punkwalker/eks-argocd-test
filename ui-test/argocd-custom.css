@@ -1,0 +1,121 @@
+/* =====================================================================
+   Amazon EKS — Argo CD custom theme
+   Modern, sleek styling for the EKS-managed Argo CD capability.
+
+   Served to the browser via `ui.cssurl` in argocd-cm. The EKS logo is
+   embedded as a base64 data URI, so there is no external image fetch and
+   nothing to 404. Target classes come from the argo-ui project and may
+   shift between Argo CD versions — verify with browser devtools.
+   ===================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  --eks-magenta: #c925d1;
+  --eks-purple: #4d0f8f;
+  --eks-purple-deep: #2a0a4f;
+  --eks-accent: #8b5cf6;
+  --eks-ink: #14121a;
+  --eks-panel: #1c1926;
+  --eks-healthy: #46b592;
+}
+
+/* Base typography ---------------------------------------------------- */
+body,
+.ui-view {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Top navigation bar ------------------------------------------------- */
+.nav-bar {
+  background: linear-gradient(90deg, var(--eks-purple-deep) 0%, var(--eks-purple) 55%, var(--eks-magenta) 100%);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+}
+
+/* Sidebar ------------------------------------------------------------ */
+.sidebar {
+  background: linear-gradient(180deg, var(--eks-ink) 0%, var(--eks-purple-deep) 100%);
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.06);
+}
+
+.sidebar .sidebar__nav-item:hover,
+.sidebar .sidebar__nav-item--active {
+  background: rgba(201, 37, 209, 0.16);
+  border-left: 3px solid var(--eks-magenta);
+}
+
+/* --- Replace the Argo CD logo with the Amazon EKS logo -------------- */
+/* Hide the stock wordmark/logo and drop in the embedded EKS SVG. */
+.nav-bar__logo img,
+.sidebar__logo img,
+.sidebar__logo__character img {
+  content: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCAxNDAgNDAiIGZpbGw9Im5vbmUiPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJla3MiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjQzkyNUQxIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzREMEY4RiIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3QgeD0iMiIgeT0iNCIgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iOCIgZmlsbD0idXJsKCNla3MpIi8+CiAgPGcgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+CiAgICA8cGF0aCBkPSJNMTggOSBMMjYgMTMuNSBMMjYgMjYuNSBMMTggMzEgTDEwIDI2LjUgTDEwIDEzLjUgWiIvPgogICAgPHBhdGggZD0iTTE4IDE1IEwyMiAxNy4zIEwyMiAyMi43IEwxOCAyNSBMMTQgMjIuNyBMMTQgMTcuMyBaIiBmaWxsPSIjZmZmIiBmaWxsLW9wYWNpdHk9IjAuOTUiIHN0cm9rZT0ibm9uZSIvPgogICAgPGxpbmUgeDE9IjE4IiB5MT0iOSIgeDI9IjE4IiB5Mj0iMTUiLz4KICAgIDxsaW5lIHgxPSIyNiIgeTE9IjEzLjUiIHgyPSIyMiIgeTI9IjE3LjMiLz4KICAgIDxsaW5lIHgxPSIyNiIgeTE9IjI2LjUiIHgyPSIyMiIgeTI9IjIyLjciLz4KICAgIDxsaW5lIHgxPSIxOCIgeTE9IjMxIiB4Mj0iMTgiIHkyPSIyNSIvPgogICAgPGxpbmUgeDE9IjEwIiB5MT0iMjYuNSIgeDI9IjE0IiB5Mj0iMjIuNyIvPgogICAgPGxpbmUgeDE9IjEwIiB5MT0iMTMuNSIgeDI9IjE0IiB5Mj0iMTcuMyIvPgogIDwvZz4KICA8dGV4dCB4PSI0MiIgeT0iMjAiIGZvbnQtZmFtaWx5PSJJbnRlciwgSGVsdmV0aWNhLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNSIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI2ZmZmZmZiIgbGV0dGVyLXNwYWNpbmc9IjAuNSI+QW1hem9uIEVLUzwvdGV4dD4KICA8dGV4dCB4PSI0MiIgeT0iMzIiIGZvbnQtZmFtaWx5PSJJbnRlciwgSGVsdmV0aWNhLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSI4LjUiIGZvbnQtd2VpZ2h0PSI1MDAiIGZpbGw9IiNDMEE2RTgiIGxldHRlci1zcGFjaW5nPSIxLjIiPkFSR08gQ0Q8L3RleHQ+Cjwvc3ZnPgo=');
+  height: 40px;
+  width: auto;
+}
+
+/* Primary action buttons -------------------------------------------- */
+.argo-button--base,
+.argo-button--base:hover {
+  background: linear-gradient(90deg, var(--eks-purple) 0%, var(--eks-magenta) 100%) !important;
+  border: none !important;
+  border-radius: 6px !important;
+  box-shadow: 0 2px 8px rgba(201, 37, 209, 0.25);
+  transition: transform 0.08s ease, box-shadow 0.15s ease;
+}
+
+.argo-button--base:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(201, 37, 209, 0.4);
+  opacity: 0.96 !important;
+}
+
+/* Secondary (outline) buttons */
+.argo-button--base-o {
+  color: var(--eks-magenta) !important;
+  border-radius: 6px !important;
+  box-shadow: inset 0 0 0 1px var(--eks-accent) !important;
+}
+
+.argo-button--base-o:hover {
+  background: rgba(139, 92, 246, 0.12) !important;
+}
+
+/* Application cards & rows ------------------------------------------- */
+.applications-list__entry,
+.argo-table-list__row {
+  border-radius: 8px;
+  transition: box-shadow 0.15s ease, transform 0.08s ease;
+}
+
+.applications-list__entry:hover,
+.argo-table-list__row:hover {
+  box-shadow: 0 4px 16px rgba(77, 15, 143, 0.18);
+  transform: translateY(-1px);
+}
+
+/* Health status accents */
+.applications-list__entry--health-Healthy {
+  border-left: 4px solid var(--eks-healthy);
+}
+
+.applications-list__entry--health-Progressing {
+  border-left: 4px solid var(--eks-accent);
+}
+
+/* Dark theme polish -------------------------------------------------- */
+.theme-dark .argo-table-list__row {
+  background: var(--eks-panel);
+}
+
+.theme-dark .page__content-wrapper,
+.theme-dark .sliding-panel__body {
+  background: #17151f;
+}
+
+/* Rounded, modern inputs */
+.argo-field,
+input.argo-field {
+  border-radius: 6px !important;
+}
