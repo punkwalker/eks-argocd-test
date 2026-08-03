@@ -1,39 +1,71 @@
 /* =====================================================================
-   Amazon EKS — Argo CD custom theme
-   Modern, sleek styling for the EKS-managed Argo CD capability.
+   Amazon EKS — Argo CD theme (Cloudscape design language)
+   ---------------------------------------------------------------------
+   Emulates the AWS Cloudscape Design System (cloudscape.design):
+     - Open Sans as the free stand-in for the proprietary "Amazon Ember"
+     - Cloudscape container/card styling: white surfaces, hairline borders,
+       soft layered shadows, 8px radii
+     - Cloudscape button model: solid primary + outlined "normal" button
+   ...recolored to the Amazon EKS purple → magenta brand palette, with a
+   purple-tinted page background to match.
 
    Served to the browser via `ui.cssurl` in argocd-cm. The EKS logo is
-   embedded as a base64 data URI, so there is no external image fetch and
-   nothing to 404. Target classes come from the argo-ui project and may
-   shift between Argo CD versions — verify with browser devtools.
+   embedded as a base64 data URI, so nothing is fetched externally.
+   argo-ui class names may shift between Argo CD versions — verify with
+   browser devtools if something doesn't take.
    ===================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap');
 
 :root {
+  /* --- EKS brand palette --- */
   --eks-magenta: #c925d1;
-  --eks-purple: #4d0f8f;
+  --eks-purple: #7326c9;         /* primary action */
+  --eks-purple-hover: #5a1ba3;
+  --eks-purple-active: #4d0f8f;
   --eks-purple-deep: #2a0a4f;
-  --eks-accent: #8b5cf6;
-  --eks-ink: #14121a;
-  --eks-panel: #1c1926;
-  --eks-healthy: #46b592;
+  --eks-ink: #1a1226;
+
+  /* --- Cloudscape-style surface tokens (EKS-tinted) --- */
+  --cs-bg-layout: #f4f1fa;       /* page background — purple-tinted grey */
+  --cs-bg-container: #ffffff;    /* cards / panels */
+  --cs-border: #e4dcf0;          /* hairline borders */
+  --cs-border-strong: #d9ccec;
+  --cs-text: #1a1226;
+  --cs-text-secondary: #5f5a6b;
+
+  /* status colors */
+  --eks-healthy: #2bb17a;
+  --eks-progressing: #8b5cf6;
+  --eks-warn: #f59e0b;
+  --eks-degraded: #e0416b;
 }
 
-/* Base typography ---------------------------------------------------- */
+/* Base ---------------------------------------------------------------- */
 body,
 .ui-view {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   -webkit-font-smoothing: antialiased;
+  color: var(--cs-text);
 }
 
-/* Top navigation bar ------------------------------------------------- */
+/* Page background — Cloudscape light layout, EKS-tinted ---------------- */
+.page__content-wrapper,
+.page,
+.applications-list,
+.sliding-panel__body,
+.theme-dark .page__content-wrapper,
+.theme-dark .sliding-panel__body {
+  background: var(--cs-bg-layout) !important;
+}
+
+/* Top navigation bar -------------------------------------------------- */
 .nav-bar {
-  background: linear-gradient(90deg, var(--eks-purple-deep) 0%, var(--eks-purple) 55%, var(--eks-magenta) 100%);
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+  background: linear-gradient(90deg, var(--eks-ink) 0%, var(--eks-purple-deep) 55%, var(--eks-purple-active) 100%);
+  box-shadow: 0 1px 4px rgba(26, 18, 38, 0.28);
 }
 
-/* Sidebar ------------------------------------------------------------ */
+/* Sidebar — deep EKS purple, Cloudscape side-nav feel ----------------- */
 .sidebar {
   background: linear-gradient(180deg, var(--eks-ink) 0%, var(--eks-purple-deep) 100%);
   box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.06);
@@ -45,8 +77,7 @@ body,
   border-left: 3px solid var(--eks-magenta);
 }
 
-/* --- Replace the Argo CD logo with the Amazon EKS logo -------------- */
-/* Hide the stock wordmark/logo and drop in the embedded EKS SVG. */
+/* --- Amazon EKS logo (embedded SVG data URI) ------------------------- */
 .nav-bar__logo img,
 .sidebar__logo img,
 .sidebar__logo__character img {
@@ -55,67 +86,101 @@ body,
   width: auto;
 }
 
-/* Primary action buttons -------------------------------------------- */
-.argo-button--base,
-.argo-button--base:hover {
-  background: linear-gradient(90deg, var(--eks-purple) 0%, var(--eks-magenta) 100%) !important;
-  border: none !important;
-  border-radius: 6px !important;
-  box-shadow: 0 2px 8px rgba(201, 37, 209, 0.25);
-  transition: transform 0.08s ease, box-shadow 0.15s ease;
-}
-
-.argo-button--base:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(201, 37, 209, 0.4);
-  opacity: 0.96 !important;
-}
-
-/* Secondary (outline) buttons */
-.argo-button--base-o {
-  color: var(--eks-magenta) !important;
-  border-radius: 6px !important;
-  box-shadow: inset 0 0 0 1px var(--eks-accent) !important;
-}
-
-.argo-button--base-o:hover {
-  background: rgba(139, 92, 246, 0.12) !important;
-}
-
-/* Application cards & rows ------------------------------------------- */
+/* Cloudscape containers / cards --------------------------------------- */
 .applications-list__entry,
-.argo-table-list__row {
-  border-radius: 8px;
+.argo-table-list__row,
+.white-box,
+.application-details__tab-content-full-height,
+.card {
+  background: var(--cs-bg-container) !important;
+  border: 1px solid var(--cs-border) !important;
+  border-radius: 8px !important;
+  /* Cloudscape's signature layered container shadow */
+  box-shadow: 0 0 1px 1px var(--cs-border),
+              0 1px 8px -2px rgba(42, 10, 79, 0.12) !important;
   transition: box-shadow 0.15s ease, transform 0.08s ease;
 }
 
 .applications-list__entry:hover,
 .argo-table-list__row:hover {
-  box-shadow: 0 4px 16px rgba(77, 15, 143, 0.18);
+  box-shadow: 0 0 1px 1px var(--cs-border-strong),
+              0 4px 16px -2px rgba(115, 38, 201, 0.22) !important;
   transform: translateY(-1px);
 }
 
-/* Health status accents */
-.applications-list__entry--health-Healthy {
-  border-left: 4px solid var(--eks-healthy);
+/* Health status accents (left border) */
+.applications-list__entry--health-Healthy      { border-left: 4px solid var(--eks-healthy) !important; }
+.applications-list__entry--health-Progressing  { border-left: 4px solid var(--eks-progressing) !important; }
+.applications-list__entry--health-Missing,
+.applications-list__entry--health-Degraded     { border-left: 4px solid var(--eks-degraded) !important; }
+
+/* Cloudscape buttons -------------------------------------------------- */
+/* Primary: solid EKS purple, 8px radius, no gradient (Cloudscape is flat) */
+.argo-button--base,
+.argo-button--base:visited {
+  background: var(--eks-purple) !important;
+  border: 1px solid var(--eks-purple) !important;
+  border-radius: 8px !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+  transition: background 0.12s ease, border-color 0.12s ease;
 }
 
-.applications-list__entry--health-Progressing {
-  border-left: 4px solid var(--eks-accent);
+.argo-button--base:hover {
+  background: var(--eks-purple-hover) !important;
+  border-color: var(--eks-purple-hover) !important;
 }
 
-/* Dark theme polish -------------------------------------------------- */
-.theme-dark .argo-table-list__row {
-  background: var(--eks-panel);
+.argo-button--base:active {
+  background: var(--eks-purple-active) !important;
+  border-color: var(--eks-purple-active) !important;
 }
 
-.theme-dark .page__content-wrapper,
-.theme-dark .sliding-panel__body {
-  background: #17151f;
+/* Normal (outlined) button — Cloudscape secondary style */
+.argo-button--base-o {
+  background: transparent !important;
+  color: var(--eks-purple) !important;
+  border: 1px solid var(--eks-purple) !important;
+  border-radius: 8px !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
 }
 
-/* Rounded, modern inputs */
+.argo-button--base-o:hover {
+  background: rgba(115, 38, 201, 0.08) !important;
+}
+
+/* Disabled */
+.argo-button.disabled,
+.argo-button[disabled] {
+  background: #d9d2e4 !important;
+  border-color: #d9d2e4 !important;
+  color: #8b8397 !important;
+}
+
+/* Inputs — Cloudscape rounded fields ---------------------------------- */
 .argo-field,
-input.argo-field {
-  border-radius: 6px !important;
+input.argo-field,
+.select__value {
+  border: 1px solid var(--cs-border-strong) !important;
+  border-radius: 8px !important;
+}
+
+.argo-field:focus,
+input.argo-field:focus {
+  border-color: var(--eks-purple) !important;
+  box-shadow: 0 0 0 2px rgba(115, 38, 201, 0.18) !important;
+}
+
+/* Progress / sync bar accent */
+.percentage-chart__bar,
+.progress-bar__complete {
+  background: var(--eks-purple) !important;
+}
+
+/* Links */
+a,
+.argo-button--base-o.argo-button--tiny {
+  color: var(--eks-purple);
 }
