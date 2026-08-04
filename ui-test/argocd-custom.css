@@ -88,6 +88,46 @@ body,
   width: auto;
 }
 
+/* Wordmark next to the icon. The sidebar logo is a link (.sidebar__logo),
+   so lay it out as a flex row and append the text after the icon. */
+.sidebar__logo {
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+}
+
+.sidebar__logo:after {
+  content: 'Amazon EKS';
+  font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  color: #ffffff;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+/* Second line of the wordmark ("ARGO CD"), stacked under "Amazon EKS". */
+.sidebar__logo:before {
+  content: 'ARGO CD';
+  order: 3;                     /* push to the end of the flex row */
+  position: absolute;
+  left: 46px;                   /* align under the wordmark, past the icon */
+  margin-top: 22px;
+  font-family: 'Open Sans', sans-serif;
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 1.4px;
+  color: var(--aws-orange-bright);
+  white-space: nowrap;
+}
+
+/* Hide the wordmark when the sidebar is collapsed (icon-only mode). */
+.sidebar--collapsed .sidebar__logo:after,
+.sidebar--collapsed .sidebar__logo:before {
+  display: none;
+}
+
 /* Cloudscape containers / cards --------------------------------------- */
 .applications-list__entry,
 .argo-table-list__row,
