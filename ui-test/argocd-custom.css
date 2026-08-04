@@ -1,44 +1,45 @@
 /* =====================================================================
-   Amazon EKS — Argo CD theme (Cloudscape design language)
+   Amazon EKS — Argo CD theme (AWS Cloudscape design language)
    ---------------------------------------------------------------------
-   Emulates the AWS Cloudscape Design System (cloudscape.design):
+   Emulates the AWS Cloudscape Design System (cloudscape.design) and the
+   AWS Management Console look:
      - Open Sans as the free stand-in for the proprietary "Amazon Ember"
+     - "Squid Ink" navy chrome (#232F3E) — the AWS console top/side nav
+     - AWS orange (#EC7211 / #FF9900) primary accent
      - Cloudscape container/card styling: white surfaces, hairline borders,
-       soft layered shadows, 8px radii
-     - Cloudscape button model: solid primary + outlined "normal" button
-   ...recolored to the Amazon EKS purple → magenta brand palette, with a
-   purple-tinted page background to match.
+       soft layered shadows, 8px radii, flat (non-gradient) buttons
 
-   Served to the browser via `ui.cssurl` in argocd-cm. The EKS logo is
-   embedded as a base64 data URI, so nothing is fetched externally.
-   argo-ui class names may shift between Argo CD versions — verify with
-   browser devtools if something doesn't take.
+   Logo: the official AWS Architecture "Amazon EKS" icon (Apache-2.0,
+   awslabs/aws-icons-for-plantuml), committed to this repo and served via
+   jsDelivr — no embedded data URI. argo-ui class names may shift between
+   Argo CD versions; verify with browser devtools if a rule doesn't take.
    ===================================================================== */
 
 @import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap');
 
 :root {
-  /* --- EKS brand palette --- */
-  --eks-magenta: #c925d1;
-  --eks-purple: #7326c9;         /* primary action */
-  --eks-purple-hover: #5a1ba3;
-  --eks-purple-active: #4d0f8f;
-  --eks-purple-deep: #2a0a4f;
-  --eks-ink: #1a1226;
+  /* --- AWS console / Cloudscape palette --- */
+  --aws-navy: #232f3e;           /* Squid Ink — console chrome */
+  --aws-navy-deep: #16212f;
+  --aws-navy-hover: #2d3e50;
+  --aws-orange: #ec7211;         /* primary action (Cloudscape button) */
+  --aws-orange-hover: #eb5f07;
+  --aws-orange-active: #d45200;
+  --aws-orange-bright: #ff9900;  /* accent / highlights */
 
-  /* --- Cloudscape-style surface tokens (EKS-tinted) --- */
-  --cs-bg-layout: #f4f1fa;       /* page background — purple-tinted grey */
+  /* --- Cloudscape surface tokens --- */
+  --cs-bg-layout: #f2f3f3;       /* console page background — cool grey */
   --cs-bg-container: #ffffff;    /* cards / panels */
-  --cs-border: #e4dcf0;          /* hairline borders */
-  --cs-border-strong: #d9ccec;
-  --cs-text: #1a1226;
-  --cs-text-secondary: #5f5a6b;
+  --cs-border: #e9ebed;          /* hairline borders */
+  --cs-border-strong: #d5dbdb;
+  --cs-text: #16191f;
+  --cs-text-secondary: #5f6b7a;
 
-  /* status colors */
-  --eks-healthy: #2bb17a;
-  --eks-progressing: #8b5cf6;
-  --eks-warn: #f59e0b;
-  --eks-degraded: #e0416b;
+  /* status colors (Cloudscape) */
+  --cs-healthy: #037f0c;
+  --cs-progressing: #0972d3;
+  --cs-warn: #ff9900;
+  --cs-degraded: #d91515;
 }
 
 /* Base ---------------------------------------------------------------- */
@@ -49,7 +50,7 @@ body,
   color: var(--cs-text);
 }
 
-/* Page background — Cloudscape light layout, EKS-tinted ---------------- */
+/* Page background — Cloudscape console layout ------------------------- */
 .page__content-wrapper,
 .page,
 .applications-list,
@@ -59,30 +60,31 @@ body,
   background: var(--cs-bg-layout) !important;
 }
 
-/* Top navigation bar -------------------------------------------------- */
+/* Top navigation bar — Squid Ink navy --------------------------------- */
 .nav-bar {
-  background: linear-gradient(90deg, var(--eks-ink) 0%, var(--eks-purple-deep) 55%, var(--eks-purple-active) 100%);
-  box-shadow: 0 1px 4px rgba(26, 18, 38, 0.28);
+  background: var(--aws-navy) !important;
+  box-shadow: 0 1px 4px rgba(22, 25, 31, 0.28);
+  border-bottom: 2px solid var(--aws-orange);
 }
 
-/* Sidebar — deep EKS purple, Cloudscape side-nav feel ----------------- */
+/* Sidebar — navy, console side-nav feel ------------------------------- */
 .sidebar {
-  background: linear-gradient(180deg, var(--eks-ink) 0%, var(--eks-purple-deep) 100%);
+  background: var(--aws-navy-deep) !important;
   box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.06);
 }
 
 .sidebar .sidebar__nav-item:hover,
 .sidebar .sidebar__nav-item--active {
-  background: rgba(201, 37, 209, 0.16);
-  border-left: 3px solid var(--eks-magenta);
+  background: var(--aws-navy-hover) !important;
+  border-left: 3px solid var(--aws-orange-bright);
 }
 
-/* --- Amazon EKS logo (embedded SVG data URI) ------------------------- */
+/* --- Amazon EKS logo (real AWS Architecture icon via jsDelivr) ------- */
 .nav-bar__logo img,
 .sidebar__logo img,
 .sidebar__logo__character img {
-  content: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCAxNDAgNDAiIGZpbGw9Im5vbmUiPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJla3MiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjQzkyNUQxIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzREMEY4RiIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3QgeD0iMiIgeT0iNCIgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iOCIgZmlsbD0idXJsKCNla3MpIi8+CiAgPGcgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuNiIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+CiAgICA8cGF0aCBkPSJNMTggOSBMMjYgMTMuNSBMMjYgMjYuNSBMMTggMzEgTDEwIDI2LjUgTDEwIDEzLjUgWiIvPgogICAgPHBhdGggZD0iTTE4IDE1IEwyMiAxNy4zIEwyMiAyMi43IEwxOCAyNSBMMTQgMjIuNyBMMTQgMTcuMyBaIiBmaWxsPSIjZmZmIiBmaWxsLW9wYWNpdHk9IjAuOTUiIHN0cm9rZT0ibm9uZSIvPgogICAgPGxpbmUgeDE9IjE4IiB5MT0iOSIgeDI9IjE4IiB5Mj0iMTUiLz4KICAgIDxsaW5lIHgxPSIyNiIgeTE9IjEzLjUiIHgyPSIyMiIgeTI9IjE3LjMiLz4KICAgIDxsaW5lIHgxPSIyNiIgeTE9IjI2LjUiIHgyPSIyMiIgeTI9IjIyLjciLz4KICAgIDxsaW5lIHgxPSIxOCIgeTE9IjMxIiB4Mj0iMTgiIHkyPSIyNSIvPgogICAgPGxpbmUgeDE9IjEwIiB5MT0iMjYuNSIgeDI9IjE0IiB5Mj0iMjIuNyIvPgogICAgPGxpbmUgeDE9IjEwIiB5MT0iMTMuNSIgeDI9IjE0IiB5Mj0iMTcuMyIvPgogIDwvZz4KICA8dGV4dCB4PSI0MiIgeT0iMjAiIGZvbnQtZmFtaWx5PSJJbnRlciwgSGVsdmV0aWNhLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNSIgZm9udC13ZWlnaHQ9IjcwMCIgZmlsbD0iI2ZmZmZmZiIgbGV0dGVyLXNwYWNpbmc9IjAuNSI+QW1hem9uIEVLUzwvdGV4dD4KICA8dGV4dCB4PSI0MiIgeT0iMzIiIGZvbnQtZmFtaWx5PSJJbnRlciwgSGVsdmV0aWNhLCBBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSI4LjUiIGZvbnQtd2VpZ2h0PSI1MDAiIGZpbGw9IiNDMEE2RTgiIGxldHRlci1zcGFjaW5nPSIxLjIiPkFSR08gQ0Q8L3RleHQ+Cjwvc3ZnPgo=');
-  height: 40px;
+  content: url('https://cdn.jsdelivr.net/gh/punkwalker/eks-argocd-test@main/ui-test/eks-icon.svg');
+  height: 38px;
   width: auto;
 }
 
@@ -95,31 +97,30 @@ body,
   background: var(--cs-bg-container) !important;
   border: 1px solid var(--cs-border) !important;
   border-radius: 8px !important;
-  /* Cloudscape's signature layered container shadow */
   box-shadow: 0 0 1px 1px var(--cs-border),
-              0 1px 8px -2px rgba(42, 10, 79, 0.12) !important;
+              0 1px 8px -2px rgba(0, 7, 22, 0.12) !important;
   transition: box-shadow 0.15s ease, transform 0.08s ease;
 }
 
 .applications-list__entry:hover,
 .argo-table-list__row:hover {
   box-shadow: 0 0 1px 1px var(--cs-border-strong),
-              0 4px 16px -2px rgba(115, 38, 201, 0.22) !important;
+              0 4px 16px -2px rgba(0, 7, 22, 0.18) !important;
   transform: translateY(-1px);
 }
 
 /* Health status accents (left border) */
-.applications-list__entry--health-Healthy      { border-left: 4px solid var(--eks-healthy) !important; }
-.applications-list__entry--health-Progressing  { border-left: 4px solid var(--eks-progressing) !important; }
+.applications-list__entry--health-Healthy      { border-left: 4px solid var(--cs-healthy) !important; }
+.applications-list__entry--health-Progressing  { border-left: 4px solid var(--cs-progressing) !important; }
 .applications-list__entry--health-Missing,
-.applications-list__entry--health-Degraded     { border-left: 4px solid var(--eks-degraded) !important; }
+.applications-list__entry--health-Degraded     { border-left: 4px solid var(--cs-degraded) !important; }
 
 /* Cloudscape buttons -------------------------------------------------- */
-/* Primary: solid EKS purple, 8px radius, no gradient (Cloudscape is flat) */
+/* Primary: solid AWS orange, 8px radius, flat (Cloudscape avoids gradients) */
 .argo-button--base,
 .argo-button--base:visited {
-  background: var(--eks-purple) !important;
-  border: 1px solid var(--eks-purple) !important;
+  background: var(--aws-orange) !important;
+  border: 1px solid var(--aws-orange) !important;
   border-radius: 8px !important;
   color: #ffffff !important;
   font-weight: 600 !important;
@@ -128,35 +129,35 @@ body,
 }
 
 .argo-button--base:hover {
-  background: var(--eks-purple-hover) !important;
-  border-color: var(--eks-purple-hover) !important;
+  background: var(--aws-orange-hover) !important;
+  border-color: var(--aws-orange-hover) !important;
 }
 
 .argo-button--base:active {
-  background: var(--eks-purple-active) !important;
-  border-color: var(--eks-purple-active) !important;
+  background: var(--aws-orange-active) !important;
+  border-color: var(--aws-orange-active) !important;
 }
 
 /* Normal (outlined) button — Cloudscape secondary style */
 .argo-button--base-o {
   background: transparent !important;
-  color: var(--eks-purple) !important;
-  border: 1px solid var(--eks-purple) !important;
+  color: var(--aws-orange-active) !important;
+  border: 1px solid var(--aws-orange) !important;
   border-radius: 8px !important;
   font-weight: 600 !important;
   box-shadow: none !important;
 }
 
 .argo-button--base-o:hover {
-  background: rgba(115, 38, 201, 0.08) !important;
+  background: rgba(236, 114, 17, 0.08) !important;
 }
 
 /* Disabled */
 .argo-button.disabled,
 .argo-button[disabled] {
-  background: #d9d2e4 !important;
-  border-color: #d9d2e4 !important;
-  color: #8b8397 !important;
+  background: #d5dbdb !important;
+  border-color: #d5dbdb !important;
+  color: #879596 !important;
 }
 
 /* Inputs — Cloudscape rounded fields ---------------------------------- */
@@ -169,18 +170,17 @@ input.argo-field,
 
 .argo-field:focus,
 input.argo-field:focus {
-  border-color: var(--eks-purple) !important;
-  box-shadow: 0 0 0 2px rgba(115, 38, 201, 0.18) !important;
+  border-color: var(--aws-orange) !important;
+  box-shadow: 0 0 0 2px rgba(236, 114, 17, 0.18) !important;
 }
 
 /* Progress / sync bar accent */
 .percentage-chart__bar,
 .progress-bar__complete {
-  background: var(--eks-purple) !important;
+  background: var(--aws-orange) !important;
 }
 
 /* Links */
-a,
-.argo-button--base-o.argo-button--tiny {
-  color: var(--eks-purple);
+a {
+  color: var(--aws-orange-active);
 }
