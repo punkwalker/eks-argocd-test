@@ -80,12 +80,20 @@ body,
 }
 
 /* --- Amazon EKS logo (real AWS Architecture icon via jsDelivr) ------- */
+/* The expanded sidebar logo (an <img> inside .sidebar__logo) and the nav-bar
+   logo get replaced with the EKS icon. */
 .nav-bar__logo img,
-.sidebar__logo img,
-.sidebar__logo__character img {
+.sidebar__logo > img {
   content: url('https://cdn.jsdelivr.net/gh/punkwalker/eks-argocd-test@main/ui-test/eks-icon.svg');
   height: 38px;
   width: auto;
+}
+
+/* Hide Argo CD's separate "character" icon (the class is on the <img> itself,
+   not a parent) — otherwise it renders a second, un-themed logo next to ours. */
+img.sidebar__logo__character,
+.sidebar__logo__character {
+  display: none !important;
 }
 
 /* Wordmark next to the icon. The sidebar logo is a link (.sidebar__logo),
