@@ -84,7 +84,7 @@ body,
    logo get replaced with the EKS icon. */
 .nav-bar__logo img,
 .sidebar__logo > img {
-  content: url('https://cdn.jsdelivr.net/gh/punkwalker/eks-argocd-test@main/ui-test/eks-icon.svg');
+  content: url('https://cdn.jsdelivr.net/gh/punkwalker/eks-argocd-test@6fb52db/ui-test/eks-icon.svg');
   height: 38px;
   width: auto;
 }
