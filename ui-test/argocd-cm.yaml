@@ -23,5 +23,8 @@ data:
   # IMPORTANT: raw.githubusercontent.com serves CSS as "text/plain" with
   # X-Content-Type-Options: nosniff, so browsers BLOCK it as a stylesheet.
   # Use the jsDelivr GitHub CDN mirror, which serves the file as text/css.
-  # Bump the @<ref> or ?v= to cache-bust after editing the CSS.
-  ui.cssurl: "https://cdn.jsdelivr.net/gh/punkwalker/eks-argocd-test@main/ui-test/argocd-custom.css"
+  #
+  # SHA-pinned URL: immutable + cached forever, so NO purge / hard-refresh
+  # needed. On every CSS change, repoint this to the new commit SHA (and the
+  # icon URL inside the CSS too), then re-apply this ConfigMap.
+  ui.cssurl: "https://cdn.jsdelivr.net/gh/punkwalker/eks-argocd-test@a6328ee/ui-test/argocd-custom.css"
